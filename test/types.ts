@@ -1,4 +1,5 @@
 import postcss, { Document, PluginCreator } from '../lib/postcss.js'
+import type AtomicPipeline from '../lib/atomic-pipeline.js'
 import { RootRaws } from '../lib/root.js'
 
 const plugin: PluginCreator<string> = prop => {
@@ -71,5 +72,50 @@ function parentCanNarrowType(): never | void {
   }
 }
 parentCanNarrowType()
+
+function atomicPipelineTypes(): void {
+  let pipeline = new postcss.AtomicPipeline<import('../lib/root.js').default>(
+    'a {}',
+    { from: 'a.css' }
+  )
+  let root: import('../lib/root.js').default = pipeline.root
+  console.log(root.type)
+
+  let version: number = pipeline.version
+  console.log(version)
+
+  let messages: import('../lib/result.js').Message[] = pipeline.messages
+  console.log(messages.length)
+
+  let error: Error | null = pipeline.lastError
+  console.log(error)
+
+  let applied = pipeline.apply([
+    (tree: import('../lib/root.js').default) => {
+      tree.append('b {}')
+    }
+  ])
+  void applied.then(result => {
+    console.log(result.css)
+  })
+
+  let synced = pipeline.applySync([])
+  console.log(synced.css)
+
+  let stringified = pipeline.stringify()
+  console.log(stringified.css)
+
+  let json: object = pipeline.toJSON()
+  let restored: AtomicPipeline<import('../lib/root.js').default> =
+    postcss.AtomicPipeline.fromJSON<import('../lib/root.js').default>(json)
+  console.log(restored.css)
+
+  let controller = new AbortController()
+  void pipeline.apply([], {
+    signal: controller.signal,
+    map: { inline: false }
+  })
+}
+atomicPipelineTypes()
 
 export default plugin

@@ -1,6 +1,7 @@
 import { RawSourceMap, SourceMapGenerator } from 'source-map-js'
 
 import AtRule, { AtRuleProps } from './at-rule.js'
+import AtomicPipeline from './atomic-pipeline.js'
 import Comment, { CommentProps } from './comment.js'
 import Container, { ContainerProps, NewChild } from './container.js'
 import CssSyntaxError from './css-syntax-error.js'
@@ -185,6 +186,7 @@ declare namespace postcss {
     WarningOptions
   }
   export type { LazyResult }
+  export type { AtomicPipeline }
 
   export type SourceMap = {
     toJSON(): RawSourceMap
@@ -391,6 +393,12 @@ declare namespace postcss {
    * ```
    */
   export let fromJSON: JSONHydrator
+
+  /**
+   * A transactional plugin pipeline with snapshot isolation. See
+   * `AtomicPipeline`.
+   */
+  export let AtomicPipeline: typeof import('./atomic-pipeline.js').default
 
   /**
    * Creates a new `Comment` node.

@@ -3,6 +3,7 @@ export {
   AcceptedPlugin,
   AnyNode,
   atRule,
+  AtomicPipeline,
   AtRule,
   AtRuleProps,
   Builder,
